@@ -29,4 +29,6 @@ In this portfolio, I've highlighted two of my previous projects, an inventory ap
 
 ### Code Review
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/Lbxz-EvesI8?si=0LUoyfpoeh8haX2V" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+Code Review found on [YouTube](https://youtu.be/Lbxz-EvesI8?si=5X_ykU-7pXdYpGho)
+
+### Software Design and Engineering
