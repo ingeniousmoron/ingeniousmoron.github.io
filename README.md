@@ -32,3 +32,122 @@ In this portfolio, I've highlighted two of my previous projects, an inventory ap
 Code Review found on [YouTube](https://youtu.be/Lbxz-EvesI8?si=5X_ykU-7pXdYpGho)
 
 ### Software Design and Engineering
+
+For this enhancement, I chose to update my inventory app from CS-360. In my original version of the app, I had an SMS feature that was intended to notify users of when any item in the inventory fell to zero. However, the settings to turn it on never did anything besides collect the user's phone number and save that they hit the toggle.
+
+```
+public class Settings extends AppCompatActivity {
+
+    Switch smsToggle;
+    EditText phoneNumber;
+    Button saveSettings;
+    TextWatcher textWatcher = new TextWatcher() {
+        @Override
+        public void afterTextChanged(Editable s) {
+
+        }
+
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            String phoneNumberString = phoneNumber.getText().toString();
+
+            saveSettings.setEnabled((phoneNumberString.length() == 10 && smsToggle.isChecked()) || !smsToggle.isChecked());
+            PhoneNumberUtils.formatNumber(phoneNumberString, "US");
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        SMS settings = getSettings();
+
+        Toolbar toolbar = findViewById(R.id.toolbarSettings);
+        setSupportActionBar(toolbar);
+
+        saveSettings = findViewById(R.id.settingsButton);
+        smsToggle = findViewById(R.id.smsSwitch);
+        phoneNumber.addTextChangedListener(textWatcher);
+        phoneNumber = findViewById(R.id.editTextPhone);
+
+        phoneNumber.setText(String.valueOf(settings.getPhoneNumber()));
+        smsToggle.setChecked(settings.isToggle());
+
+        saveSettings.setOnClickListener(v -> {
+            String phoneNumberString = phoneNumber.getText().toString();
+            boolean smsToggleState = smsToggle.isChecked();
+            saveSettings(phoneNumberString, smsToggleState);
+            finish();
+        });
+        //delete if builds dont work
+        saveSettings.setEnabled(false);
+    }
+
+    private void saveSettings(String phoneNum, boolean smsTog) {
+        SharedPreferences sharedPrefs = getSharedPreferences("CS360InventoryApp", Context.MODE_PRIVATE);
+
+        SharedPreferences.Editor editor = sharedPrefs.edit();
+
+        editor.putString("PHONE_NUMBER", phoneNum);
+        editor.putBoolean("SMS_TOGGLE", smsTog);
+        editor.apply();
+    }
+
+    private SMS getSettings() {
+        SMS savedSettings = new SMS();
+
+        SharedPreferences sharedPrefs = getSharedPreferences("CS360InventoryApp", Context.MODE_PRIVATE);
+
+        savedSettings.setPhoneNumber(sharedPrefs.getString("PHONE_NUMBER", ""));
+        savedSettings.setToggle(sharedPrefs.getBoolean("SMS_TOGGLE", false));
+
+        return savedSettings;
+    }
+}
+```
+
+In my improvement, I removed the text bar entirely and changed the intended SMS feature to a notification stream. Beyond that, I have the inventory class interact directly with actually creating the notification once an item reaches one or lower. Currently, this notifies a user of a change they've made, but ideally this would be applicable for all devices connected to the same inventory database.
+
+```
+ private void upsertItem(Item item) {
+        ExecutorService executorService = Executors.newSingleThreadExecutor();
+        Handler handler = new Handler(Looper.getMainLooper());
+
+        executorService.execute(()-> {
+
+            String message =
+                    String.format(item.getId() == 0 ? "%s was added." : "%s was updated.", item.getItemName());
+
+            if (item.getId() == 0) {
+                long id = InventoryDatabaseHelper.getInstance(Inventory.this).add(item);
+                item.setId(id);
+                items.add(item);
+            } else {
+                InventoryDatabaseHelper.getInstance(Inventory.this).update(item);
+
+                items.forEach(i -> {
+                    if (i.getId() == item.getId()) {
+                        i.setItemName(item.getItemName());
+                        i.setItemUnit(item.getItemUnit());
+                        i.setQuantity(item.getQuantity());
+
+                        if (i.getQuantity() <= 1) {
+                            sendNotification(i.getItemName());
+                        }
+                    }
+                });
+            }
+            handler.post(()-> {
+                adapter.notifyDataSetChanged();
+                Toast.makeText(Inventory.this, message, Toast.LENGTH_LONG).show();
+            });
+        });
+
+    }
+```
+Updating this artifact was extremely difficult and I ran into many challenges, biggest of all being that I had to restart my initial refactoring of the code. Deciding to move away from SMS entirely and use notifications instead both made the enhancements easier to add, but makes the app feel more in line with modern trends in mobile apps.
