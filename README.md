@@ -5,11 +5,11 @@
 Hello! My name is Cielo Neal (She/Her) and I am an SNHU alumni. I started my journey as a programmer through the SNHU Computer Science program and this GitHub Page serves as my portfolio of growth and final project for the CS-499 course.
 
 ## *Table of Content*
-1. Professional Self-Assessment
-2. Code Review
-3. Software Design and Engineering
-4. Algorithms and Data Structure
-5. Databases
+1. [Professional Self-Assessment](https://github.com/ingeniousmoron/ingeniousmoron.github.io#professional-self-assessment)
+2. [Code Review](https://github.com/ingeniousmoron/ingeniousmoron.github.io#code-review)
+3. [Software Design and Engineering](https://github.com/ingeniousmoron/ingeniousmoron.github.io#software-design-and-engineering)
+4. [Algorithms and Data Structure](https://github.com/ingeniousmoron/ingeniousmoron.github.io#algorithms-and-data-structures)
+5. [Databases](https://github.com/ingeniousmoron/ingeniousmoron.github.io#databases)
 
 ### Professional Self-Assessment
 
